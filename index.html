@@ -1,0 +1,2170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Game Suku Banyak (Polinomial) — Coach Barsya Pixel Tactical Edition</title>
+<style>
+  :root {
+    --bg-deep: #070518;
+    --bg-mid: #160c3d;
+    --neon-blue: #00d2ff;
+    --neon-magenta: #ff2a85;
+    --neon-cyan: #24f7d8;
+    --neon-purple: #8a2be2;
+    --gold: #ffd166;
+    --success: #22e584;
+    --danger: #ff4d6d;
+    --card-bg: rgba(14, 11, 38, 0.92);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100dvh;
+    background: radial-gradient(circle at 20% 15%, #2b116b 0%, var(--bg-mid) 48%, var(--bg-deep) 100%);
+    color: #ffffff;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* Latar belakang bokeh melayang */
+  .bokeh-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.65;
+    animation: floatOrb var(--dur, 12s) ease-in-out infinite alternate;
+  }
+
+  @keyframes floatOrb {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    100% { transform: translate3d(var(--dx, 24px), var(--dy, -24px), 0) scale(1.08); }
+  }
+
+  /* Navigasi atas */
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 18px;
+    background: rgba(7, 5, 22, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .brand-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 900;
+    font-size: clamp(0.78rem, 1.4vw, 0.96rem);
+    letter-spacing: 0.04em;
+  }
+
+  .brand-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    background: linear-gradient(135deg, var(--neon-blue), var(--neon-magenta));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    box-shadow: 0 0 12px rgba(0, 210, 255, 0.6);
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .pill-btn {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.09);
+    color: #fff;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .pill-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .pill-btn.active {
+    border-color: var(--neon-cyan);
+    color: var(--neon-cyan);
+    box-shadow: 0 0 12px rgba(36, 247, 216, 0.35);
+  }
+
+  /* Wadah utama layar */
+  .app-wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 14px;
+  }
+
+  .screen {
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .screen.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ==================== 1. HOMESCREEN NEON BOKEH ==================== */
+  .home-hero {
+    position: relative;
+    border-radius: 26px;
+    padding: clamp(20px, 4vw, 40px);
+    background-color: #0b0724;
+    background-image:
+      linear-gradient(180deg, rgba(6, 4, 20, 0.38) 0%, rgba(12, 7, 38, 0.72) 55%, rgba(6, 4, 22, 0.92) 100%),
+      radial-gradient(circle at 22% 25%, rgba(0, 210, 255, 0.34), transparent 45%),
+      radial-gradient(circle at 78% 28%, rgba(255, 42, 133, 0.36), transparent 45%),
+      radial-gradient(circle at 50% 65%, rgba(138, 43, 226, 0.28), transparent 55%);
+    background-size: cover;
+    background-position: center top;
+    border: 2px solid rgba(36, 247, 216, 0.35);
+    box-shadow: 0 24px 68px rgba(0, 0, 0, 0.78), inset 0 0 60px rgba(0, 210, 255, 0.22);
+    overflow: hidden;
+  }
+
+  .edition-tag {
+    position: absolute;
+    top: 14px;
+    right: 20px;
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.16em;
+    color: var(--neon-cyan);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+    z-index: 2;
+  }
+
+  .home-grid {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    min-height: 68dvh;
+  }
+
+  .hero-glass-dock {
+    width: 100%;
+    max-width: 700px;
+    padding: clamp(20px, 3.5vw, 30px);
+    border-radius: 24px;
+    background: rgba(8, 6, 28, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72), 0 0 32px rgba(0, 210, 255, 0.22);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .emblem-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .e-circle {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    border: 5px solid #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 28px rgba(0, 210, 255, 0.8), 0 0 44px rgba(255, 42, 133, 0.55);
+    margin-bottom: 10px;
+    background: radial-gradient(circle, rgba(255,255,255,0.22), rgba(10,8,34,0.85));
+  }
+
+  .e-circle span {
+    font-size: 2.05rem;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: -0.04em;
+  }
+
+  .game-main-title {
+    font-size: clamp(1.45rem, 3.4vw, 2.45rem);
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, #ffffff 0%, #7ef9ff 48%, #ff94c8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.85));
+  }
+
+  .game-sub-badge {
+    margin-top: 8px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(255, 209, 102, 0.55);
+    color: var(--gold);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+  }
+
+  .name-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+    max-width: 460px;
+    margin: 16px 0;
+  }
+
+  @media (max-width: 500px) {
+    .name-inputs {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .txt-input {
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(8, 6, 24, 0.82);
+    color: #fff;
+    font-size: 0.88rem;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .txt-input:focus {
+    border-color: var(--neon-cyan);
+  }
+
+  .start-cta {
+    padding: 14px 28px;
+    border-radius: 999px;
+    border: 2px solid #fff;
+    background: linear-gradient(90deg, #00b4ff, #8b2be2, #ff2a85);
+    color: #fff;
+    font-size: 0.96rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    box-shadow: 0 0 28px rgba(0, 210, 255, 0.55), 0 10px 26px rgba(255, 42, 133, 0.5);
+    transition: transform 0.2s;
+  }
+
+  .start-cta:hover {
+    transform: scale(1.03);
+  }
+
+  .home-menu-links {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 14px;
+  }
+
+  /* ==================== COACH BARSYA & TAKTIK ==================== */
+  .coach-banner {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(13, 28, 68, 0.94), rgba(45, 16, 84, 0.92));
+    border: 2px solid var(--neon-cyan);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(36, 247, 216, 0.14);
+    margin-bottom: 14px;
+  }
+
+  .coach-avatar-box {
+    width: 62px;
+    height: 62px;
+    border-radius: 14px;
+    background: radial-gradient(circle at 30% 25%, #1e3a8a, #090d24);
+    border: 2px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 0 16px rgba(255, 209, 102, 0.35);
+  }
+
+  .pixel-art {
+    image-rendering: pixelated;
+  }
+
+  .coach-meta {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .coach-name-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.74rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+
+  .coach-speech {
+    font-size: 0.88rem;
+    line-height: 1.45;
+    color: #f1f5ff;
+    font-weight: 600;
+  }
+
+  .tactics-layout {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 18px;
+    margin-top: 14px;
+    align-items: start;
+  }
+
+  @media (max-width: 820px) {
+    .tactics-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .formation-pills {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .form-card {
+    padding: 10px 8px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px solid rgba(255, 255, 255, 0.16);
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .form-card:hover {
+    border-color: rgba(255, 255, 255, 0.45);
+  }
+
+  .form-card.selected {
+    border-color: var(--gold);
+    background: linear-gradient(155deg, rgba(255, 209, 102, 0.2), rgba(0, 210, 255, 0.16));
+    box-shadow: 0 0 18px rgba(255, 209, 102, 0.28);
+  }
+
+  .board-card {
+    background: rgba(8, 18, 38, 0.88);
+    border: 2px solid rgba(36, 247, 216, 0.35);
+    border-radius: 16px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  canvas#formationCanvas {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    border-radius: 10px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    display: block;
+    image-rendering: pixelated;
+  }
+
+  .panel-box {
+    background: var(--card-bg);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 22px;
+    padding: clamp(16px, 3vw, 28px);
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+  }
+
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  @media (max-width: 540px) {
+    .team-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .team-card {
+    padding: 14px 10px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px solid rgba(255, 255, 255, 0.14);
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .team-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(255, 255, 255, 0.4);
+  }
+
+  .team-card.selected {
+    border-color: var(--neon-cyan);
+    background: linear-gradient(155deg, rgba(0, 210, 255, 0.2), rgba(255, 42, 133, 0.18));
+    box-shadow: 0 0 22px rgba(36, 247, 216, 0.3);
+  }
+
+  .btn-main {
+    padding: 12px 22px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(90deg, var(--neon-blue), var(--neon-cyan));
+    color: #06101d;
+    font-weight: 900;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  .btn-main:hover {
+    transform: translateY(-1px);
+  }
+
+  .btn-ghost {
+    padding: 11px 18px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.86rem;
+    cursor: pointer;
+  }
+
+  /* ==================== 3. PERTANDINGAN PIXEL FOOTBALL ==================== */
+  .scoreboard {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 16px;
+    border-radius: 16px;
+    background: linear-gradient(90deg, #0b1938, #192f63);
+    border: 2px solid rgba(255, 255, 255, 0.22);
+    margin-bottom: 12px;
+  }
+
+  .score-center {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-weight: 900;
+    font-size: 1.15rem;
+    background: rgba(0, 0, 0, 0.45);
+    padding: 6px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 209, 102, 0.4);
+  }
+
+  .score-num {
+    font-size: 1.45rem;
+    color: var(--gold);
+  }
+
+  .canvas-frame {
+    position: relative;
+    width: 100%;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 3px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
+    background: #146c3e;
+  }
+
+  canvas#pitchCanvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    image-rendering: pixelated;
+  }
+
+  .match-toast {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: rgba(7, 10, 26, 0.88);
+    border: 1px solid var(--neon-cyan);
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #fff;
+    pointer-events: none;
+    white-space: nowrap;
+    max-width: 94%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Kontrol analog & tombol aksi */
+  .controls-deck {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 14px;
+    padding: 12px 18px;
+    border-radius: 20px;
+    background: rgba(12, 10, 34, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    touch-action: none;
+  }
+
+  @media (max-width: 640px) {
+    .controls-deck {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+  }
+
+  .analog-base {
+    position: relative;
+    width: 118px;
+    height: 118px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.12), rgba(255,255,255,0.03));
+    border: 3px solid rgba(0, 210, 255, 0.55);
+    box-shadow: inset 0 0 18px rgba(0, 210, 255, 0.25);
+    flex-shrink: 0;
+    touch-action: none;
+  }
+
+  .analog-stick {
+    position: absolute;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--neon-blue), var(--neon-magenta));
+    border: 2px solid #fff;
+    left: 32px;
+    top: 32px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+  }
+
+  .action-pad {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .pad-btn {
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    font-weight: 900;
+    font-size: 0.78rem;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    transition: transform 0.1s;
+    touch-action: manipulation;
+  }
+
+  .pad-btn:active {
+    transform: scale(0.92);
+  }
+
+  .btn-pass {
+    background: linear-gradient(135deg, #0096c7, #00d2ff);
+  }
+
+  .btn-shoot {
+    background: linear-gradient(135deg, #d90429, #ff2a85);
+    width: 82px;
+    height: 82px;
+    font-size: 0.85rem;
+  }
+
+  /* ==================== MODAL VAR SUKU BANYAK ==================== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgba(5, 4, 18, 0.84);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .quiz-modal {
+    width: 100%;
+    max-width: 560px;
+    border-radius: 24px;
+    padding: 24px;
+    background: linear-gradient(160deg, #161142, #0d1c3d);
+    border: 2px solid var(--gold);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
+    animation: fadeIn 0.25s ease;
+    max-height: 90dvh;
+    overflow-y: auto;
+  }
+
+  .var-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(255, 209, 102, 0.18);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-size: 0.75rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+
+  .modal-options {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .m-opt-btn {
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.07);
+    color: #fff;
+    text-align: left;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .m-opt-btn:hover:not(:disabled) {
+    border-color: var(--neon-cyan);
+    background: rgba(0, 210, 255, 0.16);
+  }
+
+  .m-opt-btn.ok {
+    background: rgba(34, 229, 132, 0.25);
+    border-color: var(--success);
+  }
+
+  .m-opt-btn.no {
+    background: rgba(255, 77, 109, 0.25);
+    border-color: var(--danger);
+  }
+
+  /* Kartu materi & refleksi */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-top: 14px;
+  }
+
+  @media (max-width: 680px) {
+    .info-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .info-card {
+    padding: 15px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.06);
+    border-left: 4px solid var(--neon-cyan);
+  }
+
+  .info-card h4 {
+    color: var(--neon-cyan);
+    margin-bottom: 6px;
+  }
+
+  .info-card p {
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: #e4e2ff;
+  }
+
+  .formula-tag {
+    display: inline-block;
+    margin: 4px 0 6px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.45);
+    color: var(--gold);
+    font-family: Consolas, monospace;
+    font-size: 0.82rem;
+  }
+
+  textarea.ref-area {
+    width: 100%;
+    min-height: 76px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(7,6,22,0.8);
+    color: #fff;
+    font-family: inherit;
+    margin-top: 6px;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+</style>
+</head>
+<body>
+
+<div class="bokeh-layer" id="bokehLayer"></div>
+
+<header class="top-bar">
+  <div class="brand-title">
+    <span class="brand-badge">P(x)</span>
+    <span>COACH BARSYA PIXEL TACTICAL • SUKU BANYAK</span>
+  </div>
+  <div class="top-actions">
+    <button class="pill-btn" type="button" onclick="showScreen('screen-home')">🏠 Home</button>
+    <button class="pill-btn" type="button" onclick="showScreen('screen-materi')">📘 Tujuan &amp; Materi</button>
+    <button class="pill-btn" type="button" onclick="showScreen('screen-refleksi')">📝 Refleksi</button>
+    <button class="pill-btn" type="button" id="bgmBtn" onclick="toggleBgm()">🏟️ Anthem Stadion</button>
+    <button class="pill-btn" type="button" id="customAudioBtn" onclick="toggleCustomSong()">🎶 Lagu Kustom</button>
+    <label class="pill-btn" title="Pilih file MP3/WAV dari perangkatmu">
+      📂 Upload MP3
+      <input type="file" id="customAudioInput" accept="audio/*" style="display:none;" onchange="loadCustomAudioFile(event)" />
+    </label>
+  </div>
+  <audio id="customSong" loop preload="none"></audio>
+</header>
+
+<main class="app-wrap">
+
+  <!-- ==================== 1. HOMESCREEN NEON BOKEH ==================== -->
+  <section id="screen-home" class="screen active">
+    <div class="home-hero" id="homeHeroBg">
+      <div class="edition-tag">COACH BARSYA • PIXEL TACTICAL</div>
+
+      <div class="home-grid">
+        <div class="hero-glass-dock">
+          <div class="emblem-center">
+            <div class="e-circle"><span>P(x)</span></div>
+            <h1 class="game-main-title">Game Suku Banyak<br/>Bermain Sambil Belajar</h1>
+            <div class="game-sub-badge">COACH BARSYA PIXEL TACTICAL EDITION</div>
+          </div>
+
+          <div class="name-inputs">
+            <input type="text" id="playerName" class="txt-input" placeholder="Nama Pemain / Siswa..." />
+            <input type="text" id="playerClass" class="txt-input" placeholder="Kelas (mis. XII.1)..." />
+          </div>
+
+          <button class="start-cta" type="button" onclick="goToTeamSelect()">
+            ⚽ MASUK RUANG TAKTIK COACH BARSYA
+          </button>
+
+          <div class="home-menu-links">
+            <button class="pill-btn" type="button" onclick="showScreen('screen-materi')">📋 Tujuan &amp; Materi Suku Banyak</button>
+            <button class="pill-btn" type="button" onclick="showScreen('screen-refleksi')">🏆 Laporan &amp; Refleksi</button>
+            <label class="pill-btn" title="Pasang foto latar buatanmu sendiri">
+              🖼️ Ganti Foto Latar
+              <input type="file" accept="image/*" style="display:none;" onchange="loadCustomHeroBg(event)" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. RUANG TAKTIK COACH BARSYA ==================== -->
+  <section id="screen-team" class="screen">
+    <div class="panel-box">
+      <div class="coach-banner">
+        <div class="coach-avatar-box">
+          <svg class="pixel-art" width="48" height="48" viewBox="0 0 16 16" aria-label="Coach Barsya">
+            <rect x="4" y="1" width="8" height="2" fill="#00d2ff"/>
+            <rect x="4" y="3" width="10" height="1" fill="#0284c7"/>
+            <rect x="5" y="4" width="6" height="4" fill="#eab68c"/>
+            <rect x="6" y="5" width="1" height="1" fill="#111"/>
+            <rect x="9" y="5" width="1" height="1" fill="#111"/>
+            <rect x="7" y="8" width="2" height="1" fill="#ffd166"/>
+            <rect x="3" y="9" width="10" height="6" fill="#0f172a"/>
+            <rect x="7" y="9" width="2" height="6" fill="#24f7d8"/>
+            <rect x="12" y="10" width="3" height="4" fill="#d97706"/>
+          </svg>
+        </div>
+        <div class="coach-meta">
+          <div class="coach-name-tag">🧢 COACH BARSYA • PELATIH KEPALA TAKTIK POLINOMIAL</div>
+          <div class="coach-speech" id="coachTeamSpeech">
+            "Halo! Saya Coach Barsya. Pilih klub kebanggaanmu dan atur formasi di papan taktik. Setiap golmu akan diuji lewat VAR Suku Banyak P(x)!"
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 style="font-size:1.35rem; font-weight:900;">🏟️ Briefing Klub &amp; Formasi Tim</h2>
+          <p style="font-size:0.84rem; color:#b8b3d8;">Atur strategi bersama Coach Barsya sebelum melangkah ke lapangan</p>
+        </div>
+        <div id="pickedTeamLabel" style="color:var(--gold); font-weight:800;">Tim: FC Barcelona • Formasi 4-3-3</div>
+      </div>
+
+      <div class="tactics-layout">
+        <div>
+          <div style="font-size:0.82rem; font-weight:800; color:var(--neon-cyan); letter-spacing:0.06em;">1. PILIH KLUB SEPAKBOLA</div>
+          <div class="team-grid" id="teamGrid"></div>
+
+          <div style="font-size:0.82rem; font-weight:800; color:var(--gold); letter-spacing:0.06em; margin-top:16px;">2. PILIH FORMASI TAKTIK</div>
+          <div class="formation-pills" id="formationGrid"></div>
+        </div>
+
+        <div class="board-card">
+          <div style="font-size:0.8rem; font-weight:900; color:var(--neon-cyan); margin-bottom:8px;" id="boardTitle">
+            📋 PAPAN TAKTIK: 4-3-3 ATTACK
+          </div>
+          <canvas id="formationCanvas" width="360" height="270"></canvas>
+          <div style="font-size:0.76rem; color:#cbd5e1; margin-top:8px;" id="formationDesc">
+            Tiga penyerang siap menggempur pertahanan lawan dengan umpan terobosan cepat!
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; margin-top:20px; flex-wrap:wrap; gap:10px;">
+        <button class="btn-ghost" type="button" onclick="showScreen('screen-home')">← Kembali ke Home</button>
+        <button class="btn-main" type="button" onclick="startMatch()">KICK OFF! Masuk Lapangan Bersama Coach Barsya →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. PERTANDINGAN PIXEL FOOTBALL ==================== -->
+  <section id="screen-game" class="screen">
+    <div class="coach-banner" style="padding:9px 14px; margin-bottom:10px;">
+      <div class="coach-avatar-box" style="width:48px; height:48px;">
+        <svg class="pixel-art" width="38" height="38" viewBox="0 0 16 16" aria-label="Coach Barsya Pinggir Lapangan">
+          <rect x="4" y="1" width="8" height="2" fill="#00d2ff"/>
+          <rect x="4" y="3" width="10" height="1" fill="#0284c7"/>
+          <rect x="5" y="4" width="6" height="4" fill="#eab68c"/>
+          <rect x="6" y="5" width="1" height="1" fill="#111"/>
+          <rect x="9" y="5" width="1" height="1" fill="#111"/>
+          <rect x="7" y="8" width="2" height="1" fill="#ffd166"/>
+          <rect x="3" y="9" width="10" height="6" fill="#0f172a"/>
+          <rect x="7" y="9" width="2" height="6" fill="#24f7d8"/>
+        </svg>
+      </div>
+      <div class="coach-meta">
+        <div class="coach-name-tag">📢 INSTRUKSI PINGGIR LAPANGAN • COACH BARSYA (<span id="hudFormationBadge">4-3-3 Attack</span>)</div>
+        <div class="coach-speech" id="coachLiveSpeech" style="font-size:0.83rem;">
+          "Ayo mulai! Giring bola dengan analog atau WASD, tekan OPER untuk umpan kombinasi, lalu SHOOT ke gawang!"
+        </div>
+      </div>
+    </div>
+
+    <div class="scoreboard">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span id="hudTeamBadge" style="font-weight:900; color:var(--neon-cyan);">FC BARCELONA (4-3-3)</span>
+        <span style="font-size:0.78rem; color:#b8b3d8;" id="hudPlayerName">(Siswa)</span>
+      </div>
+
+      <div class="score-center">
+        <span>KAMU</span>
+        <span class="score-num" id="scoreHome">0</span>
+        <span>:</span>
+        <span class="score-num" id="scoreAway">0</span>
+        <span>CPU RIVAL</span>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span style="font-size:0.78rem; color:var(--gold); font-weight:800;" id="hudQuizStat">Gol Sah: 0 | Dianulir: 0</span>
+        <button class="pill-btn" type="button" onclick="resetMatchPositions()">Reset Bola</button>
+      </div>
+    </div>
+
+    <div class="canvas-frame">
+      <div class="match-toast" id="matchToast">Gunakan Analog / WASD untuk bergerak, OPER ke rekan, lalu SHOOT ke gawang!</div>
+      <canvas id="pitchCanvas" width="800" height="450"></canvas>
+    </div>
+
+    <div class="controls-deck">
+      <div class="analog-base" id="analogBase">
+        <div class="analog-stick" id="analogStick"></div>
+      </div>
+
+      <div style="text-align:center; font-size:0.78rem; color:#b8b3d8; max-width:340px;">
+        <strong style="color:#fff;">Kontrol Game:</strong><br/>
+        Geser <strong>Analog Kiri</strong> (atau tombol Panah / WASD) untuk menggiring bola melewati lawan. Tekan <strong>OPER (E)</strong> untuk mengumpan ke rekan setim, dan <strong>SHOOT (Spasi)</strong> saat dekat gawang kanan!
+      </div>
+
+      <div class="action-pad">
+        <button class="pad-btn btn-pass" type="button" onclick="triggerPass()">
+          <span>⚽</span>
+          <span>OPER</span>
+        </button>
+        <button class="pad-btn btn-shoot" type="button" onclick="triggerShoot()">
+          <span>🔥</span>
+          <span>SHOOT</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. TUJUAN & MATERI SUKU BANYAK ==================== -->
+  <section id="screen-materi" class="screen">
+    <div class="panel-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 style="font-size:1.4rem; font-weight:900;">📘 Tujuan Pembelajaran &amp; Ringkasan Materi Suku Banyak</h2>
+          <p style="font-size:0.85rem; color:#b8b3d8;">Bekal taktik sebelum menjawab soal pengesahan gol bersama Coach Barsya</p>
+        </div>
+        <button class="btn-main" type="button" onclick="goToTeamSelect()">Mainkan Game →</button>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <h4>🎯 Tujuan Pembelajaran Suku Banyak</h4>
+          <p>1. Menentukan derajat, koefisien, suku tetap, dan nilai polinomial P(x).<br/>
+             2. Melakukan operasi penjumlahan, pengurangan, perkalian, dan pembagian suku banyak (bersusun &amp; skema Horner).<br/>
+             3. Menerapkan Teorema Sisa dan Teorema Faktor.<br/>
+             4. Menentukan akar-akar rasional serta jumlah/hasil kali akar (Teorema Vieta).</p>
+        </div>
+
+        <div class="info-card">
+          <h4>📐 1. Derajat, Suku Tetap &amp; Nilai P(x)</h4>
+          <div class="formula-tag">P(x) = aₙxⁿ + aₙ₋₁xⁿ⁻¹ + ... + a₁x + a₀</div>
+          <p><strong>Derajat (n):</strong> pangkat tertinggi variabel x (dengan aₙ ≠ 0).<br/>
+             <strong>Suku Tetap (Konstanta):</strong> a₀.<br/>
+             <strong>Nilai P(k):</strong> dihitung lewat substitusi x = k atau <strong>Skema Horner</strong>.</p>
+        </div>
+
+        <div class="info-card">
+          <h4>➗ 2. Pembagian Polinomial &amp; Teorema Sisa</h4>
+          <div class="formula-tag">P(x) = H(x) · Q(x) + S(x)</div>
+          <p><strong>Teorema Sisa:</strong><br/>
+             • Dibagi (x − k), sisanya <strong>S = P(k)</strong>.<br/>
+             • Dibagi (ax + b), sisanya <strong>S = P(−b/a)</strong>.<br/>
+             • Pembagi berderajat 2, sisa berbentuk <strong>S(x) = px + q</strong>.</p>
+        </div>
+
+        <div class="info-card">
+          <h4>🔗 3. Teorema Faktor &amp; Teorema Vieta</h4>
+          <div class="formula-tag">Faktor ⇔ P(k) = 0</div>
+          <p><strong>Teorema Faktor:</strong> (x − k) merupakan faktor dari P(x) jika dan hanya jika sisa pembagiannya nol (P(k) = 0).<br/>
+             <strong>Teorema Vieta (ax³ + bx² + cx + d = 0):</strong><br/>
+             • x₁ + x₂ + x₃ = −b/a<br/>
+             • x₁x₂ + x₁x₃ + x₂x₃ = c/a<br/>
+             • x₁ · x₂ · x₃ = −d/a</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. REFLEKSI PEMBELAJARAN ==================== -->
+  <section id="screen-refleksi" class="screen">
+    <div class="panel-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 style="font-size:1.4rem; font-weight:900;">📝 Refleksi Pembelajaran • Game Suku Banyak</h2>
+          <p style="font-size:0.85rem; color:#b8b3d8;" id="refSummaryLine">Rekap pertandingan &amp; pemahaman materi Suku Banyak (Polinomial)</p>
+        </div>
+        <button class="btn-main" type="button" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <h4>1. Konsep Suku Banyak yang Sudah Dikuasai</h4>
+          <textarea class="ref-area" placeholder="Tuliskan konsep seperti derajat polinomial, skema Horner, teorema sisa, atau teorema faktor yang sudah kamu kuasai..."></textarea>
+        </div>
+        <div class="info-card">
+          <h4>2. Tantangan Soal yang Masih Perlu Dilatih</h4>
+          <textarea class="ref-area" placeholder="Tuliskan tipe soal suku banyak yang menurutmu paling menantang..."></textarea>
+        </div>
+        <div class="info-card">
+          <h4>3. Pengalaman Bermain Bersama Coach Barsya</h4>
+          <textarea class="ref-area" placeholder="Bagaimana pengalaman mengatur formasi, mengoper, menembak, dan mengesahkan gol lewat soal Suku Banyak?"></textarea>
+        </div>
+        <div class="info-card">
+          <h4>4. Target Belajar Matematika Lanjut Berikutnya</h4>
+          <textarea class="ref-area" placeholder="Tuliskan target dan rencana belajarmu berikutnya..."></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ==================== MODAL VAR SOAL PENGESAHAN GOL ==================== -->
+<div class="modal-backdrop" id="goalQuizModal" role="dialog" aria-modal="true" aria-labelledby="varModalTitle">
+  <div class="quiz-modal">
+    <div class="var-badge">📺 VAR CHECK • JAWAB SOAL SUKU BANYAK AGAR GOL SAH!</div>
+    <h3 id="varModalTitle" style="font-size:1.15rem; margin-bottom:6px; color:#fff;">⚽ BOLA MASUK GAWANG!</h3>
+    <p style="font-size:0.82rem; color:#b8b3d8; margin-bottom:12px;">
+      Coach Barsya dan tim VAR mengecek keabsahan golmu. Jawab dengan benar supaya gol disahkan ke papan skor!
+    </p>
+    <div id="varQuestionText" style="font-size:0.96rem; font-weight:700; line-height:1.5; background:rgba(0,0,0,0.35); padding:14px; border-radius:12px;"></div>
+    <div class="modal-options" id="varOptionsBox"></div>
+    <div id="varFeedback" style="margin-top:12px; font-size:0.86rem; line-height:1.45; display:none;"></div>
+    <div style="margin-top:14px; text-align:right;">
+      <button class="btn-main" type="button" id="varContinueBtn" style="display:none;" onclick="closeVarModal()">Lanjut Pertandingan →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ==================== 1. EFEK BOKEH & FOTO LATAR KUSTOM ====================
+  (function makeBokeh() {
+    const layer = document.getElementById('bokehLayer');
+    if (!layer) return;
+    const cols = ['#00d2ff', '#ff2a85', '#8a2be2', '#24f7d8'];
+    for (let i = 0; i < 20; i++) {
+      const d = document.createElement('div');
+      d.className = 'orb';
+      const sz = 18 + Math.random() * 44;
+      const c = cols[i % cols.length];
+      d.style.width = sz + 'px';
+      d.style.height = sz + 'px';
+      d.style.left = Math.random() * 95 + '%';
+      d.style.top = Math.random() * 95 + '%';
+      d.style.background = `radial-gradient(circle, rgba(255,255,255,0.55), ${c} 65%, transparent)`;
+      d.style.setProperty('--dur', (8 + Math.random() * 9) + 's');
+      d.style.setProperty('--dx', ((Math.random() - 0.5) * 40) + 'px');
+      d.style.setProperty('--dy', ((Math.random() - 0.5) * 40) + 'px');
+      layer.appendChild(d);
+    }
+  })();
+
+  let customBgUrl = null;
+  function loadCustomHeroBg(event) {
+    try {
+      const file = event && event.target && event.target.files && event.target.files[0];
+      const hero = document.getElementById('homeHeroBg');
+      if (!file || !hero) return;
+      if (customBgUrl) {
+        URL.revokeObjectURL(customBgUrl);
+      }
+      customBgUrl = URL.createObjectURL(file);
+      hero.style.backgroundImage = `
+        linear-gradient(180deg, rgba(6, 4, 20, 0.36) 0%, rgba(10, 6, 34, 0.72) 55%, rgba(6, 4, 22, 0.92) 100%),
+        url('${customBgUrl}')
+      `;
+    } catch (err) {
+      console.warn('Gagal memuat foto latar:', err);
+    }
+  }
+
+  // ==================== 2. AUDIO ANTHEM STADION & LAGU KUSTOM ====================
+  let audioCtx = null;
+  let bgmInterval = null;
+  let bgmOn = false;
+  let beatStep = 0;
+  let customSongOn = false;
+  let hasCustomSource = false;
+  let fallbackSynthTimer = null;
+  let fallbackStep = 0;
+  let noiseBuffer = null;
+  let customAudioObjectUrl = null;
+
+  const stadiumLead = [
+    329.63, 329.63, 392.00, 440.00, 493.88, 493.88, 440.00, 392.00,
+    329.63, 392.00, 493.88, 587.33, 659.25, 587.33, 493.88, 392.00,
+    440.00, 440.00, 523.25, 587.33, 659.25, 587.33, 523.25, 440.00,
+    493.88, 440.00, 392.00, 329.63, 392.00, 440.00, 493.88, 659.25
+  ];
+
+  const stadiumBass = [
+    164.81, 164.81, 164.81, 164.81, 123.47, 123.47, 123.47, 123.47,
+    130.81, 130.81, 130.81, 130.81, 146.83, 146.83, 146.83, 146.83,
+    110.00, 110.00, 110.00, 110.00, 130.81, 130.81, 130.81, 130.81,
+    146.83, 146.83, 146.83, 146.83, 164.81, 164.81, 196.00, 246.94
+  ];
+
+  const customGrooveNotes = [
+    220.00, 261.63, 293.66, 329.63, 392.00, 329.63, 293.66, 261.63
+  ];
+
+  function ensureAudio() {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      if (!noiseBuffer) {
+        const bufferSize = Math.floor(audioCtx.sampleRate * 0.2);
+        noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+      }
+      return audioCtx;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function playStadiumStep(step) {
+    const ctxAudio = ensureAudio();
+    if (!ctxAudio) return;
+    try {
+      const now = ctxAudio.currentTime;
+      const idx = step % stadiumLead.length;
+
+      // Kick drum
+      if (step % 2 === 0) {
+        const kickOsc = ctxAudio.createOscillator();
+        const kickGain = ctxAudio.createGain();
+        kickOsc.type = 'sine';
+        kickOsc.frequency.setValueAtTime(145, now);
+        kickOsc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+        kickGain.gain.setValueAtTime(0.16, now);
+        kickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        kickOsc.connect(kickGain);
+        kickGain.connect(ctxAudio.destination);
+        kickOsc.start(now);
+        kickOsc.stop(now + 0.16);
+      }
+
+      // Clap/snare off-beat
+      if (step % 4 === 2 && noiseBuffer) {
+        const clap = ctxAudio.createBufferSource();
+        clap.buffer = noiseBuffer;
+        const filter = ctxAudio.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1400;
+        const clapGain = ctxAudio.createGain();
+        clapGain.gain.setValueAtTime(0.065, now);
+        clapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        clap.connect(filter);
+        filter.connect(clapGain);
+        clapGain.connect(ctxAudio.destination);
+        clap.start(now);
+        clap.stop(now + 0.13);
+      }
+
+      // Bassline
+      const bassOsc = ctxAudio.createOscillator();
+      const bassGain = ctxAudio.createGain();
+      bassOsc.type = 'triangle';
+      bassOsc.frequency.setValueAtTime(stadiumBass[idx], now);
+      bassGain.gain.setValueAtTime(0.07, now);
+      bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+      bassOsc.connect(bassGain);
+      bassGain.connect(ctxAudio.destination);
+      bassOsc.start(now);
+      bassOsc.stop(now + 0.2);
+
+      // Synth chant
+      const leadOsc = ctxAudio.createOscillator();
+      const leadFilter = ctxAudio.createBiquadFilter();
+      const leadGain = ctxAudio.createGain();
+      leadOsc.type = 'sawtooth';
+      leadOsc.frequency.setValueAtTime(stadiumLead[idx], now);
+      leadFilter.type = 'lowpass';
+      leadFilter.frequency.setValueAtTime(1900, now);
+      leadGain.gain.setValueAtTime(0.038, now);
+      leadGain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      leadOsc.connect(leadFilter);
+      leadFilter.connect(leadGain);
+      leadGain.connect(ctxAudio.destination);
+      leadOsc.start(now);
+      leadOsc.stop(now + 0.21);
+    } catch (err) {
+      // Abaikan jika perangkat memblokir audio
+    }
+  }
+
+  function stopStadiumBeat() {
+    if (bgmInterval) {
+      clearInterval(bgmInterval);
+      bgmInterval = null;
+    }
+    bgmOn = false;
+    const btn = document.getElementById('bgmBtn');
+    if (btn) {
+      btn.classList.remove('active');
+      btn.textContent = '🏟️ Anthem Stadion';
+    }
+  }
+
+  function startFallbackGroove() {
+    stopFallbackGroove();
+    const ctxAudio = ensureAudio();
+    if (!ctxAudio) return;
+    fallbackSynthTimer = setInterval(() => {
+      try {
+        const now = ctxAudio.currentTime;
+        const freq = customGrooveNotes[fallbackStep % customGrooveNotes.length];
+        const osc = ctxAudio.createOscillator();
+        const gain = ctxAudio.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.055, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.connect(gain);
+        gain.connect(ctxAudio.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+        fallbackStep++;
+      } catch (err) {}
+    }, 260);
+  }
+
+  function stopFallbackGroove() {
+    if (fallbackSynthTimer) {
+      clearInterval(fallbackSynthTimer);
+      fallbackSynthTimer = null;
+    }
+  }
+
+  function stopCustomSong() {
+    customSongOn = false;
+    stopFallbackGroove();
+    const audioEl = document.getElementById('customSong');
+    if (audioEl) {
+      try {
+        audioEl.pause();
+      } catch (err) {}
+    }
+    const cBtn = document.getElementById('customAudioBtn');
+    if (cBtn) {
+      cBtn.classList.remove('active');
+      cBtn.textContent = '🎶 Lagu Kustom';
+    }
+  }
+
+  function loadCustomAudioFile(event) {
+    try {
+      const file = event && event.target && event.target.files && event.target.files[0];
+      const audioEl = document.getElementById('customSong');
+      if (!file || !audioEl) return;
+      if (customAudioObjectUrl) {
+        URL.revokeObjectURL(customAudioObjectUrl);
+      }
+      customAudioObjectUrl = URL.createObjectURL(file);
+      audioEl.src = customAudioObjectUrl;
+      hasCustomSource = true;
+      stopStadiumBeat();
+      customSongOn = true;
+      const cBtn = document.getElementById('customAudioBtn');
+      if (cBtn) {
+        cBtn.classList.add('active');
+        cBtn.textContent = '🔊 Lagu Kustom Aktif';
+      }
+      const playPromise = audioEl.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => startFallbackGroove());
+      }
+    } catch (err) {
+      startFallbackGroove();
+    }
+  }
+
+  function toggleCustomSong() {
+    const cBtn = document.getElementById('customAudioBtn');
+    const audioEl = document.getElementById('customSong');
+    if (customSongOn) {
+      stopCustomSong();
+      return;
+    }
+    stopStadiumBeat();
+    customSongOn = true;
+    if (cBtn) {
+      cBtn.classList.add('active');
+      cBtn.textContent = '🔊 Lagu Kustom Aktif';
+    }
+    if (hasCustomSource && audioEl && audioEl.src) {
+      const playPromise = audioEl.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => startFallbackGroove());
+      }
+    } else {
+      startFallbackGroove();
+    }
+  }
+
+  function toggleBgm() {
+    const btn = document.getElementById('bgmBtn');
+    if (bgmOn) {
+      stopStadiumBeat();
+      return;
+    }
+    stopCustomSong();
+    const ctxAudio = ensureAudio();
+    if (!ctxAudio) return;
+    bgmOn = true;
+    if (btn) {
+      btn.classList.add('active');
+      btn.textContent = '🔊 Anthem Stadion Aktif';
+    }
+    playStadiumStep(beatStep++);
+    bgmInterval = setInterval(() => {
+      playStadiumStep(beatStep++);
+    }, 225);
+  }
+
+  function playSfx(type) {
+    const ctxAudio = ensureAudio();
+    if (!ctxAudio) return;
+    try {
+      const now = ctxAudio.currentTime;
+      const osc = ctxAudio.createOscillator();
+      const gain = ctxAudio.createGain();
+      if (type === 'kick') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(195, now);
+        osc.frequency.exponentialRampToValueAtTime(50, now + 0.12);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+      } else if (type === 'whistle') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(2850, now);
+        osc.frequency.setValueAtTime(3150, now + 0.08);
+        osc.frequency.setValueAtTime(2900, now + 0.16);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      } else if (type === 'goal') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.1);
+        osc.frequency.setValueAtTime(783.99, now + 0.2);
+        osc.frequency.setValueAtTime(1046.50, now + 0.3);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+      } else {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.linearRampToValueAtTime(110, now + 0.25);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+      }
+      osc.connect(gain);
+      gain.connect(ctxAudio.destination);
+      osc.start(now);
+      osc.stop(now + 0.45);
+    } catch (err) {}
+  }
+
+  // ==================== 3. KLUB, FORMASI & COACH BARSYA ====================
+  const teams = [
+    { id: 'barca', name: 'FC Barcelona', jersey: '#004d98', stripe: '#a50044', shorts: '#003366' },
+    { id: 'madrid', name: 'Real Madrid', jersey: '#ffffff', stripe: '#d4af37', shorts: '#e2e8f0' },
+    { id: 'mu', name: 'Manchester United', jersey: '#da291c', stripe: '#111111', shorts: '#ffffff' },
+    { id: 'city', name: 'Manchester City', jersey: '#6cabdd', stripe: '#ffffff', shorts: '#ffffff' },
+    { id: 'arsenal', name: 'Arsenal FC', jersey: '#ef0107', stripe: '#ffffff', shorts: '#ffffff' },
+    { id: 'indo', name: 'Timnas Indonesia', jersey: '#e11d2e', stripe: '#ffffff', shorts: '#ffffff' }
+  ];
+  let currentTeam = teams[0];
+
+  const formations = [
+    {
+      id: '4-3-3',
+      name: '4-3-3 Attack',
+      style: 'Serangan Sayap Cepat',
+      desc: 'Tiga penyerang (LW, ST, RW) melebar untuk membongkar pertahanan lawan dan mencetak banyak peluang!',
+      coachTip: '"Formasi 4-3-3 pilihan agresif! Manfaatkan sayap kiri dan kanan untuk umpan silang sebelum menembak!"',
+      matchRoles: [
+        { x: 330, y: 225, homeY: 225, dx: 0, role: 'ST' },
+        { x: 365, y: 105, homeY: 105, dx: 85, role: 'LW' },
+        { x: 365, y: 345, homeY: 345, dx: 85, role: 'RW' },
+        { x: 220, y: 225, homeY: 225, dx: -85, role: 'CM' }
+      ],
+      boardCoords: [
+        { x: 38, y: 135, r: 'GK' },
+        { x: 105, y: 42, r: 'LB' }, { x: 95, y: 105, r: 'CB' }, { x: 95, y: 165, r: 'CB' }, { x: 105, y: 228, r: 'RB' },
+        { x: 185, y: 70, r: 'CM' }, { x: 170, y: 135, r: 'CDM' }, { x: 185, y: 200, r: 'CM' },
+        { x: 285, y: 48, r: 'LW' }, { x: 305, y: 135, r: 'ST' }, { x: 285, y: 222, r: 'RW' }
+      ]
+    },
+    {
+      id: '4-4-2',
+      name: '4-4-2 Classic',
+      style: 'Duet Striker Seimbang',
+      desc: 'Dua striker sejajar di depan didukung empat gelandang rapat untuk kombinasi satu-dua (wall pass).',
+      coachTip: '"Formasi 4-4-2 sangat solid! Lakukan umpan satu-dua antara ST1 dan ST2 untuk menipu kiper lawan!"',
+      matchRoles: [
+        { x: 345, y: 175, homeY: 175, dx: 20, role: 'ST1' },
+        { x: 345, y: 280, homeY: 280, dx: 45, role: 'ST2' },
+        { x: 245, y: 110, homeY: 110, dx: -55, role: 'LM' },
+        { x: 245, y: 340, homeY: 340, dx: -55, role: 'RM' }
+      ],
+      boardCoords: [
+        { x: 38, y: 135, r: 'GK' },
+        { x: 105, y: 42, r: 'LB' }, { x: 95, y: 105, r: 'CB' }, { x: 95, y: 165, r: 'CB' }, { x: 105, y: 228, r: 'RB' },
+        { x: 195, y: 42, r: 'LM' }, { x: 185, y: 105, r: 'CM' }, { x: 185, y: 165, r: 'CM' }, { x: 195, y: 228, r: 'RM' },
+        { x: 295, y: 98, r: 'ST1' }, { x: 295, y: 172, r: 'ST2' }
+      ]
+    },
+    {
+      id: '4-2-3-1',
+      name: '4-2-3-1 Tiki-Taka',
+      style: 'Kontrol Lini Tengah',
+      desc: 'Gelandang serang (CAM) menjadi otak permainan di belakang striker tunggal untuk umpan terobosan presisi.',
+      coachTip: '"Formasi 4-2-3-1 menguasai lini tengah! Gunakan CAM sebagai pengatur ritme sebelum melepas umpan ke ST!"',
+      matchRoles: [
+        { x: 355, y: 225, homeY: 225, dx: 65, role: 'ST' },
+        { x: 280, y: 225, homeY: 225, dx: -30, role: 'CAM' },
+        { x: 315, y: 115, homeY: 115, dx: 35, role: 'LAM' },
+        { x: 315, y: 335, homeY: 335, dx: 35, role: 'RAM' }
+      ],
+      boardCoords: [
+        { x: 38, y: 135, r: 'GK' },
+        { x: 105, y: 42, r: 'LB' }, { x: 95, y: 105, r: 'CB' }, { x: 95, y: 165, r: 'CB' }, { x: 105, y: 228, r: 'RB' },
+        { x: 165, y: 98, r: 'CDM' }, { x: 165, y: 172, r: 'CDM' },
+        { x: 235, y: 52, r: 'LAM' }, { x: 245, y: 135, r: 'CAM' }, { x: 235, y: 218, r: 'RAM' },
+        { x: 310, y: 135, r: 'ST' }
+      ]
+    }
+  ];
+  let currentFormation = formations[0];
+
+  function updateTeamSelectionSummary() {
+    const lbl = document.getElementById('pickedTeamLabel');
+    if (lbl) {
+      lbl.textContent = `Tim: ${currentTeam.name} • Formasi ${currentFormation.id}`;
+    }
+  }
+
+  function setCoachTeamSpeech(text) {
+    const el = document.getElementById('coachTeamSpeech');
+    if (el) el.textContent = text;
+  }
+
+  function setCoachLiveSpeech(text) {
+    const el = document.getElementById('coachLiveSpeech');
+    if (el) el.textContent = text;
+  }
+
+  function renderTeamGrid() {
+    const grid = document.getElementById('teamGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    teams.forEach(t => {
+      const card = document.createElement('div');
+      card.className = 'team-card' + (t.id === currentTeam.id ? ' selected' : '');
+      card.onclick = () => {
+        currentTeam = t;
+        updateTeamSelectionSummary();
+        setCoachTeamSpeech(`"Pilihan mantap! Bersama ${t.name}, mari kita terapkan skema ${currentFormation.name} untuk menaklukkan tantangan Polinomial!"`);
+        renderTeamGrid();
+        renderFormationBoard();
+      };
+      card.innerHTML = `
+        <svg class="pixel-art" width="46" height="46" viewBox="0 0 12 12">
+          <rect x="2" y="2" width="8" height="7" fill="${t.jersey}" stroke="#111" stroke-width="0.6"/>
+          <rect x="5" y="2" width="2" height="7" fill="${t.stripe}"/>
+          <rect x="3" y="9" width="6" height="2" fill="${t.shorts}"/>
+        </svg>
+        <div style="font-weight:800; font-size:0.84rem; margin-top:4px;">${t.name}</div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function renderFormationGrid() {
+    const fGrid = document.getElementById('formationGrid');
+    if (!fGrid) return;
+    fGrid.innerHTML = '';
+    formations.forEach(f => {
+      const card = document.createElement('div');
+      card.className = 'form-card' + (f.id === currentFormation.id ? ' selected' : '');
+      card.onclick = () => {
+        currentFormation = f;
+        updateTeamSelectionSummary();
+        setCoachTeamSpeech(f.coachTip);
+        const titleEl = document.getElementById('boardTitle');
+        const descEl = document.getElementById('formationDesc');
+        if (titleEl) titleEl.textContent = `📋 PAPAN TAKTIK: ${f.name.toUpperCase()}`;
+        if (descEl) descEl.textContent = f.desc;
+        renderFormationGrid();
+        renderFormationBoard();
+      };
+      card.innerHTML = `
+        <div style="font-weight:900; font-size:0.95rem; color:var(--gold);">${f.id}</div>
+        <div style="font-size:0.72rem; color:#e2e8f0; margin-top:2px;">${f.style}</div>
+      `;
+      fGrid.appendChild(card);
+    });
+  }
+
+  function renderFormationBoard() {
+    const fCanvas = document.getElementById('formationCanvas');
+    if (!fCanvas) return;
+    const fCtx = fCanvas.getContext('2d');
+    if (!fCtx) return;
+    const w = fCanvas.width;
+    const h = fCanvas.height;
+
+    for (let i = 0; i < 9; i++) {
+      fCtx.fillStyle = i % 2 === 0 ? '#115e36' : '#157342';
+      fCtx.fillRect(i * (w / 9), 0, w / 9 + 1, h);
+    }
+
+    fCtx.strokeStyle = 'rgba(255,255,255,0.75)';
+    fCtx.lineWidth = 2;
+    fCtx.strokeRect(12, 12, w - 24, h - 24);
+    fCtx.beginPath();
+    fCtx.moveTo(w / 2, 12);
+    fCtx.lineTo(w / 2, h - 12);
+    fCtx.stroke();
+    fCtx.beginPath();
+    fCtx.arc(w / 2, h / 2, 32, 0, Math.PI * 2);
+    fCtx.stroke();
+    fCtx.strokeRect(12, 72, 48, 126);
+    fCtx.strokeRect(w - 60, 72, 48, 126);
+
+    fCtx.strokeStyle = 'rgba(255, 209, 102, 0.65)';
+    fCtx.setLineDash([5, 4]);
+    fCtx.beginPath();
+    fCtx.moveTo(190, 135);
+    fCtx.lineTo(325, 135);
+    fCtx.stroke();
+    fCtx.setLineDash([]);
+
+    currentFormation.boardCoords.forEach(pt => {
+      fCtx.fillStyle = pt.r === 'GK' ? '#facc15' : currentTeam.jersey;
+      fCtx.beginPath();
+      fCtx.arc(pt.x, pt.y, 12, 0, Math.PI * 2);
+      fCtx.fill();
+      fCtx.lineWidth = 2;
+      fCtx.strokeStyle = '#ffffff';
+      fCtx.stroke();
+
+      fCtx.fillStyle = (pt.r === 'GK' || currentTeam.jersey === '#ffffff' || currentTeam.jersey === '#6cabdd') ? '#0f172a' : '#ffffff';
+      fCtx.font = 'bold 8px sans-serif';
+      fCtx.textAlign = 'center';
+      fCtx.textBaseline = 'middle';
+      fCtx.fillText(pt.r, pt.x, pt.y);
+    });
+  }
+
+  function showScreen(id) {
+    const target = document.getElementById(id);
+    if (!target) return;
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    target.classList.add('active');
+    if (id === 'screen-refleksi') {
+      const nameEl = document.getElementById('playerName');
+      const classEl = document.getElementById('playerClass');
+      const summaryEl = document.getElementById('refSummaryLine');
+      const pName = (nameEl && nameEl.value.trim()) || 'Pemain';
+      const pClass = (classEl && classEl.value.trim()) || '-';
+      if (summaryEl) {
+        summaryEl.textContent =
+          `Pemain: ${pName} (${pClass}) | Tim: ${currentTeam.name} (${currentFormation.id}) | Skor: ${homeGoals} - ${awayGoals} | Gol Sah: ${validGoals} | Dianulir: ${disallowedGoals}`;
+      }
+    }
+  }
+
+  function goToTeamSelect() {
+    if (!bgmOn && !customSongOn) {
+      toggleBgm();
+    }
+    renderTeamGrid();
+    renderFormationGrid();
+    renderFormationBoard();
+    updateTeamSelectionSummary();
+    showScreen('screen-team');
+  }
+
+  // ==================== 4. BANK SOAL SUKU BANYAK (VAR) ====================
+  const questionBank = [
+    {
+      q: 'Diketahui polinomial P(x) = 4x⁵ − 3x³ + 7x² − 9. Derajat dan suku tetap dari P(x) berturut-turut adalah...',
+      opts: ['5 dan 9', '5 dan −9', '4 dan −9', '3 dan 7', '5 dan 4'],
+      ans: 1,
+      exp: 'Pangkat tertinggi variabel x adalah 5 (derajat = 5), dan suku tetap (konstanta tanpa x) adalah −9.'
+    },
+    {
+      q: 'Nilai dari suku banyak P(x) = 2x³ − 5x² + 3x − 4 untuk x = 2 adalah...',
+      opts: ['−6', '−2', '0', '2', '6'],
+      ans: 1,
+      exp: 'Substitusi x = 2: P(2) = 2(2)³ − 5(2)² + 3(2) − 4 = 16 − 20 + 6 − 4 = −2.'
+    },
+    {
+      q: 'Sisa pembagian polinomial P(x) = x³ − 4x² + 5x + 6 oleh (x − 2) adalah...',
+      opts: ['4', '6', '8', '10', '12'],
+      ans: 2,
+      exp: 'Berdasarkan Teorema Sisa, sisa pembagian oleh (x − 2) adalah P(2) = (2)³ − 4(2)² + 5(2) + 6 = 8 − 16 + 10 + 6 = 8.'
+    },
+    {
+      q: 'Jika (x + 1) merupakan faktor dari polinomial P(x) = 2x³ + kx² − 5x − 6, maka nilai k adalah...',
+      opts: ['−3', '−1', '1', '3', '5'],
+      ans: 3,
+      exp: 'Karena (x + 1) adalah faktor, maka P(−1) = 0 ⇒ 2(−1)³ + k(−1)² − 5(−1) − 6 = 0 ⇒ −2 + k + 5 − 6 = 0 ⇒ k − 3 = 0 ⇒ k = 3.'
+    },
+    {
+      q: 'Hasil perkalian (2x² − 3x + 1)(x + 4) menghasilkan koefisien suku x² sebesar...',
+      opts: ['−11', '−5', '5', '8', '11'],
+      ans: 2,
+      exp: 'Suku x² diperoleh dari (2x²)(4) + (−3x)(x) = 8x² − 3x² = 5x², sehingga koefisien x² adalah 5.'
+    },
+    {
+      q: 'Sisa pembagian suku banyak P(x) = 3x³ + 2x² − 4x + 1 oleh (3x − 1) adalah...',
+      opts: ['−2/3', '0', '1/3', '2/3', '1'],
+      ans: 1,
+      exp: 'Pembuat nol pembagi: 3x − 1 = 0 ⇒ x = 1/3. Sisa = P(1/3) = 3(1/27) + 2(1/9) − 4(1/3) + 1 = 1/9 + 2/9 − 12/9 + 9/9 = 0.'
+    },
+    {
+      q: 'Akar-akar persamaan suku banyak 2x³ − 6x² + 5x − 8 = 0 adalah x₁, x₂, dan x₃. Nilai dari x₁ + x₂ + x₃ adalah...',
+      opts: ['−4', '−3', '5/2', '3', '4'],
+      ans: 3,
+      exp: 'Berdasarkan Teorema Vieta pada ax³ + bx² + cx + d = 0, jumlah ketiga akar adalah −b/a = −(−6)/2 = 3.'
+    },
+    {
+      q: 'Suatu suku banyak P(x) dibagi (x − 1) bersisa 4, dan dibagi (x − 3) bersisa 10. Sisa pembagian P(x) oleh (x² − 4x + 3) adalah...',
+      opts: ['3x + 1', '3x − 1', '2x + 2', 'x + 3', '4x − 1'],
+      ans: 0,
+      exp: 'Faktor pembagi: (x − 1)(x − 3). Misal sisa S(x) = px + q. S(1) = p + q = 4 dan S(3) = 3p + q = 10. Eliminasi menghasilkan 2p = 6 ⇒ p = 3 dan q = 1, jadi S(x) = 3x + 1.'
+    }
+  ];
+  let qCursor = 0;
+
+  // ==================== 5. ENGINE PERTANDINGAN PIXEL FOOTBALL ====================
+  const pitchCanvas = document.getElementById('pitchCanvas');
+  const pitchCtx = pitchCanvas ? pitchCanvas.getContext('2d') : null;
+
+  let homeGoals = 0;
+  let awayGoals = 0;
+  let validGoals = 0;
+  let disallowedGoals = 0;
+  let gamePausedForVar = false;
+  let matchRunning = false;
+
+  const joy = { x: 0, y: 0 };
+  const keys = Object.create(null);
+
+  const ball = { x: 400, y: 225, vx: 0, vy: 0, r: 7, owner: null };
+  let teammates = [];
+  let opponents = [];
+  let keeper = { x: 752, y: 225, vy: 2.1 };
+  let activePlayerIdx = 0;
+
+  function initEntities() {
+    teammates = currentFormation.matchRoles.map(slot => ({
+      x: slot.x,
+      y: slot.y,
+      homeY: slot.homeY,
+      dx: slot.dx,
+      role: slot.role
+    }));
+    opponents = [
+      { x: 485, y: 225, speed: 1.85 },
+      { x: 560, y: 135, speed: 1.75 },
+      { x: 560, y: 315, speed: 1.75 },
+      { x: 645, y: 225, speed: 1.65 }
+    ];
+    keeper = { x: 752, y: 225, vy: 2.15 };
+    activePlayerIdx = 0;
+    resetBallToPlayer();
+  }
+
+  function resetBallToPlayer() {
+    const p = teammates[activePlayerIdx];
+    if (!p) return;
+    ball.x = p.x + 12;
+    ball.y = p.y;
+    ball.vx = 0;
+    ball.vy = 0;
+    ball.owner = p;
+  }
+
+  function resetMatchPositions() {
+    initEntities();
+    playSfx('whistle');
+    setToast('Kick-off ulang! Giring dengan analog, OPER atau SHOOT!');
+    setCoachLiveSpeech(`"Posisi direset ke formasi ${currentFormation.id}! Bangun serangan perlahan dari kaki ke kaki!"`);
+  }
+
+  function setToast(msg) {
+    const el = document.getElementById('matchToast');
+    if (el) el.textContent = msg;
+  }
+
+  function updateHud() {
+    const hEl = document.getElementById('scoreHome');
+    const aEl = document.getElementById('scoreAway');
+    const sEl = document.getElementById('hudQuizStat');
+    if (hEl) hEl.textContent = String(homeGoals);
+    if (aEl) aEl.textContent = String(awayGoals);
+    if (sEl) sEl.textContent = `Gol Sah: ${validGoals} | Dianulir: ${disallowedGoals}`;
+  }
+
+  function startMatch() {
+    const nameEl = document.getElementById('playerName');
+    const classEl = document.getElementById('playerClass');
+    const pName = (nameEl && nameEl.value.trim()) || 'Pemain';
+    const pClass = (classEl && classEl.value.trim()) || 'XII';
+
+    const teamBadge = document.getElementById('hudTeamBadge');
+    const playerBadge = document.getElementById('hudPlayerName');
+    const formBadge = document.getElementById('hudFormationBadge');
+    if (teamBadge) teamBadge.textContent = `${currentTeam.name.toUpperCase()} (${currentFormation.id})`;
+    if (playerBadge) playerBadge.textContent = `(${pName} • ${pClass})`;
+    if (formBadge) formBadge.textContent = currentFormation.name;
+
+    homeGoals = 0;
+    awayGoals = 0;
+    validGoals = 0;
+    disallowedGoals = 0;
+    gamePausedForVar = false;
+    updateHud();
+    initEntities();
+    playSfx('whistle');
+    setCoachLiveSpeech(`"Peluit kick-off berbunyi, ${pName}! Formasi ${currentFormation.name} aktif. Giring bola, tekan OPER ke rekan, lalu SHOOT ke gawang!"`);
+    showScreen('screen-game');
+    if (!matchRunning && pitchCanvas && pitchCtx) {
+      matchRunning = true;
+      requestAnimationFrame(gameLoop);
+    }
+  }
+
+  // Kontrol analog virtual
+  const analogBase = document.getElementById('analogBase');
+  const analogStick = document.getElementById('analogStick');
+  let draggingAnalog = false;
+
+  function handleAnalogMove(clientX, clientY) {
+    if (!analogBase || !analogStick) return;
+    const rect = analogBase.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    let dx = clientX - cx;
+    let dy = clientY - cy;
+    const maxDist = 36;
+    const dist = Math.hypot(dx, dy);
+    if (dist > maxDist && dist > 0) {
+      dx = (dx / dist) * maxDist;
+      dy = (dy / dist) * maxDist;
+    }
+    analogStick.style.left = (32 + dx) + 'px';
+    analogStick.style.top = (32 + dy) + 'px';
+    joy.x = dx / maxDist;
+    joy.y = dy / maxDist;
+  }
+
+  function resetAnalog() {
+    draggingAnalog = false;
+    if (analogStick) {
+      analogStick.style.left = '32px';
+      analogStick.style.top = '32px';
+    }
+    joy.x = 0;
+    joy.y = 0;
+  }
+
+  if (analogBase) {
+    analogBase.addEventListener('pointerdown', e => {
+      draggingAnalog = true;
+      try {
+        analogBase.setPointerCapture(e.pointerId);
+      } catch (err) {}
+      handleAnalogMove(e.clientX, e.clientY);
+    });
+    analogBase.addEventListener('pointermove', e => {
+      if (draggingAnalog) handleAnalogMove(e.clientX, e.clientY);
+    });
+    analogBase.addEventListener('pointerup', resetAnalog);
+    analogBase.addEventListener('pointercancel', resetAnalog);
+  }
+
+  window.addEventListener('keydown', e => {
+    const k = (e.key || '').toLowerCase();
+    keys[k] = true;
+    const gameScreen = document.getElementById('screen-game');
+    const isGameActive = gameScreen && gameScreen.classList.contains('active');
+    if (isGameActive && !gamePausedForVar) {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        triggerShoot();
+      } else if (k === 'e') {
+        triggerPass();
+      }
+    }
+  });
+
+  window.addEventListener('keyup', e => {
+    const k = (e.key || '').toLowerCase();
+    keys[k] = false;
+  });
+
+  function triggerPass() {
+    if (gamePausedForVar || !teammates.length) return;
+    const current = teammates[activePlayerIdx] || teammates[0];
+    let bestIdx = (activePlayerIdx + 1) % teammates.length;
+    let bestScore = -99999;
+    teammates.forEach((tm, idx) => {
+      if (idx === activePlayerIdx) return;
+      const d = Math.hypot(tm.x - current.x, tm.y - current.y);
+      const score = tm.x * 0.6 - d * 0.4;
+      if (score > bestScore) {
+        bestScore = score;
+        bestIdx = idx;
+      }
+    });
+    const target = teammates[bestIdx];
+    if (!target) return;
+    const angle = Math.atan2(target.y - ball.y, target.x - ball.x);
+    ball.owner = null;
+    ball.vx = Math.cos(angle) * 8.2;
+    ball.vy = Math.sin(angle) * 8.2;
+    activePlayerIdx = bestIdx;
+    playSfx('kick');
+    setToast(`⚽ Operan menuju ${target.role}!`);
+    setCoachLiveSpeech(`"Umpan bagus ke ${target.role}! Cari ruang tembak terbuka di depan kotak penalti!"`);
+  }
+
+  function triggerShoot() {
+    if (gamePausedForVar) return;
+    const goalCenterY = 225 + (Math.random() - 0.5) * 88;
+    const angle = Math.atan2(goalCenterY - ball.y, 775 - ball.x);
+    ball.owner = null;
+    ball.vx = Math.cos(angle) * 10.5;
+    ball.vy = Math.sin(angle) * 10.5;
+    playSfx('kick');
+    setToast('🔥 TENDANGAN KERAS KE GAWANG!');
+    setCoachLiveSpeech('"Tembakan keras dilepaskan! Bersiap hadapi pengecekan VAR Suku Banyak jika bola masuk!"');
+  }
+
+  function openVarQuiz() {
+    if (gamePausedForVar) return;
+    gamePausedForVar = true;
+    playSfx('goal');
+    setCoachLiveSpeech('"GOOOL! Tapi tunggu dulu—wasit mengecek VAR Suku Banyak! Selesaikan soal polinomial ini agar golmu sah!"');
+
+    const qObj = questionBank[qCursor % questionBank.length];
+    qCursor++;
+
+    const qTextEl = document.getElementById('varQuestionText');
+    const box = document.getElementById('varOptionsBox');
+    const fb = document.getElementById('varFeedback');
+    const contBtn = document.getElementById('varContinueBtn');
+    const modal = document.getElementById('goalQuizModal');
+
+    if (!qTextEl || !box || !fb || !contBtn || !modal) {
+      gamePausedForVar = false;
+      return;
+    }
+
+    qTextEl.textContent = qObj.q;
+    box.innerHTML = '';
+    fb.style.display = 'none';
+    fb.innerHTML = '';
+    contBtn.style.display = 'none';
+
+    const letters = ['A', 'B', 'C', 'D', 'E'];
+    qObj.opts.forEach((optText, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'm-opt-btn';
+      btn.textContent = `${letters[idx]}. ${optText}`;
+      btn.onclick = () => {
+        const allBtns = box.querySelectorAll('.m-opt-btn');
+        allBtns.forEach(b => { b.disabled = true; });
+        fb.style.display = 'block';
+        contBtn.style.display = 'inline-block';
+        if (idx === qObj.ans) {
+          btn.classList.add('ok');
+          homeGoals++;
+          validGoals++;
+          playSfx('goal');
+          fb.innerHTML = `<strong style="color:var(--success);">✅ GOL SAH! +1 POIN UNTUK ${currentTeam.name.toUpperCase()}!</strong><br/>${qObj.exp}`;
+          setToast('🎉 GOL DISAHKAN WASIT!');
+          setCoachLiveSpeech(`"Luar biasa! Analisis polinomialmu tepat sasaran, gol sah untuk ${currentTeam.name}!"`);
+        } else {
+          btn.classList.add('no');
+          if (allBtns[qObj.ans]) {
+            allBtns[qObj.ans].classList.add('ok');
+          }
+          disallowedGoals++;
+          playSfx('miss');
+          fb.innerHTML = `<strong style="color:var(--danger);">❌ GOL DIANULIR VAR! Jawaban kurang tepat.</strong><br/>${qObj.exp}`;
+          setToast('⚠️ Gol dianulir! Coba cetak gol lagi!');
+          setCoachLiveSpeech('"Sayang sekali, gol dianulir VAR! Pelajari pembahasannya lalu bangun serangan baru!"');
+        }
+        updateHud();
+      };
+      box.appendChild(btn);
+    });
+
+    modal.classList.add('open');
+  }
+
+  function closeVarModal() {
+    const modal = document.getElementById('goalQuizModal');
+    if (modal) modal.classList.remove('open');
+    gamePausedForVar = false;
+    initEntities();
+  }
+
+  function updatePhysics() {
+    if (gamePausedForVar || !teammates.length) return;
+
+    let ix = joy.x;
+    let iy = joy.y;
+    if (keys['arrowleft'] || keys['a']) ix -= 1;
+    if (keys['arrowright'] || keys['d']) ix += 1;
+    if (keys['arrowup'] || keys['w']) iy -= 1;
+    if (keys['arrowdown'] || keys['s']) iy += 1;
+
+    const mag = Math.hypot(ix, iy);
+    if (mag > 1) {
+      ix /= mag;
+      iy /= mag;
+    }
+
+    const controlled = teammates[activePlayerIdx] || teammates[0];
+    const speed = 3.6;
+    controlled.x = Math.max(36, Math.min(756, controlled.x + ix * speed));
+    controlled.y = Math.max(34, Math.min(416, controlled.y + iy * speed));
+
+    teammates.forEach((tm, idx) => {
+      if (idx === activePlayerIdx) return;
+      const targetX = Math.min(715, Math.max(115, controlled.x + tm.dx));
+      const targetY = tm.homeY;
+      tm.x += (targetX - tm.x) * 0.035;
+      tm.y += (targetY - tm.y) * 0.035;
+    });
+
+    opponents.forEach((opp, i) => {
+      const targetX = ball.x + 35 + (i % 2) * 40;
+      const targetY = ball.y + (i - 1.5) * 32;
+      const ang = Math.atan2(targetY - opp.y, targetX - opp.x);
+      opp.x += Math.cos(ang) * opp.speed;
+      opp.y += Math.sin(ang) * opp.speed;
+
+      if (Math.hypot(opp.x - ball.x, opp.y - ball.y) < 16 && ball.owner) {
+        ball.owner = null;
+        ball.vx = -6.5;
+        ball.vy = (Math.random() - 0.5) * 4;
+        playSfx('miss');
+        setToast('⚠️ Bola direbut lawan! Rebut kembali!');
+        setCoachLiveSpeech('"Awas, bola direbut bek lawan! Segera kejar dan tekan kembali!"');
+      }
+    });
+
+    keeper.y += keeper.vy;
+    if (keeper.y < 165 || keeper.y > 285) keeper.vy *= -1;
+
+    if (ball.owner) {
+      ball.x = ball.owner.x + 11;
+      ball.y = ball.owner.y + 3;
+    } else {
+      ball.x += ball.vx;
+      ball.y += ball.vy;
+      ball.vx *= 0.965;
+      ball.vy *= 0.965;
+
+      teammates.forEach((tm, idx) => {
+        if (Math.hypot(tm.x - ball.x, tm.y - ball.y) < 18 && Math.hypot(ball.vx, ball.vy) < 5.5) {
+          activePlayerIdx = idx;
+          ball.owner = tm;
+        }
+      });
+
+      if (Math.hypot(keeper.x - ball.x, keeper.y - ball.y) < 18 && ball.vx > 0) {
+        ball.vx = -5.5;
+        ball.vy = (Math.random() - 0.5) * 5;
+        playSfx('miss');
+        setToast('🧤 Ditepis kiper lawan! Coba lagi!');
+        setCoachLiveSpeech('"Tepisannya bagus! Coba oper ke sisi kosong dulu sebelum menembak!"');
+      }
+
+      if (ball.x >= 764 && ball.y >= 155 && ball.y <= 295) {
+        ball.vx = 0;
+        ball.vy = 0;
+        openVarQuiz();
+        return;
+      }
+
+      if (ball.x <= 36 && ball.y >= 155 && ball.y <= 295) {
+        awayGoals++;
+        updateHud();
+        playSfx('miss');
+        setToast('😱 CPU Rival mencetak gol! Ayo balas!');
+        setCoachLiveSpeech('"Jangan menyerah! Tetap fokus pada formasi dan balas gol mereka lewat serangan rapi!"');
+        initEntities();
+        return;
+      }
+
+      if (ball.y < 26) { ball.y = 26; ball.vy *= -0.8; }
+      if (ball.y > 424) { ball.y = 424; ball.vy *= -0.8; }
+      if (ball.x < 28) { ball.x = 28; ball.vx *= -0.8; }
+      if (ball.x > 772) { ball.x = 772; ball.vx *= -0.8; }
+    }
+  }
+
+  function drawPixelPerson(x, y, jerseyCol, stripeCol, shortsCol, isControlled) {
+    if (!pitchCtx) return;
+    const px = Math.round(x);
+    const py = Math.round(y);
+    if (isControlled) {
+      pitchCtx.strokeStyle = '#24f7d8';
+      pitchCtx.lineWidth = 2;
+      pitchCtx.beginPath();
+      pitchCtx.ellipse(px, py + 12, 13, 6, 0, 0, Math.PI * 2);
+      pitchCtx.stroke();
+    }
+    pitchCtx.fillStyle = 'rgba(0,0,0,0.35)';
+    pitchCtx.fillRect(px - 7, py + 10, 14, 4);
+    pitchCtx.fillStyle = '#eab68c';
+    pitchCtx.fillRect(px - 5, py - 14, 10, 8);
+    pitchCtx.fillStyle = '#241710';
+    pitchCtx.fillRect(px - 5, py - 16, 10, 3);
+    pitchCtx.fillStyle = jerseyCol;
+    pitchCtx.fillRect(px - 7, py - 6, 14, 10);
+    pitchCtx.fillStyle = stripeCol;
+    pitchCtx.fillRect(px - 2, py - 6, 4, 10);
+    pitchCtx.fillStyle = shortsCol;
+    pitchCtx.fillRect(px - 6, py + 4, 12, 5);
+    pitchCtx.fillStyle = '#eab68c';
+    pitchCtx.fillRect(px - 5, py + 9, 3, 4);
+    pitchCtx.fillRect(px + 2, py + 9, 3, 4);
+  }
+
+  function renderPitch() {
+    if (!pitchCanvas || !pitchCtx) return;
+    const stripeW = 50;
+    for (let i = 0; i < pitchCanvas.width / stripeW; i++) {
+      pitchCtx.fillStyle = i % 2 === 0 ? '#157342' : '#19824b';
+      pitchCtx.fillRect(i * stripeW, 0, stripeW, pitchCanvas.height);
+    }
+
+    pitchCtx.strokeStyle = 'rgba(255,255,255,0.82)';
+    pitchCtx.lineWidth = 3;
+    pitchCtx.strokeRect(24, 20, 752, 410);
+
+    pitchCtx.beginPath();
+    pitchCtx.moveTo(400, 20);
+    pitchCtx.lineTo(400, 430);
+    pitchCtx.stroke();
+
+    pitchCtx.beginPath();
+    pitchCtx.arc(400, 225, 56, 0, Math.PI * 2);
+    pitchCtx.stroke();
+
+    pitchCtx.strokeRect(24, 115, 110, 220);
+    pitchCtx.strokeRect(666, 115, 110, 220);
+
+    pitchCtx.fillStyle = 'rgba(255,255,255,0.22)';
+    pitchCtx.fillRect(8, 155, 16, 140);
+    pitchCtx.strokeRect(8, 155, 16, 140);
+
+    pitchCtx.fillRect(776, 155, 16, 140);
+    pitchCtx.strokeRect(776, 155, 16, 140);
+
+    teammates.forEach((tm, idx) => {
+      drawPixelPerson(
+        tm.x,
+        tm.y,
+        currentTeam.jersey,
+        currentTeam.stripe,
+        currentTeam.shorts,
+        idx === activePlayerIdx
+      );
+    });
+
+    opponents.forEach(opp => {
+      drawPixelPerson(opp.x, opp.y, '#1e293b', '#f43f5e', '#0f172a', false);
+    });
+
+    drawPixelPerson(keeper.x, keeper.y, '#facc15', '#111827', '#111827', false);
+
+    const bx = Math.round(ball.x);
+    const by = Math.round(ball.y);
+    pitchCtx.fillStyle = '#ffffff';
+    pitchCtx.fillRect(bx - 5, by - 5, 10, 10);
+    pitchCtx.fillStyle = '#111827';
+    pitchCtx.fillRect(bx - 2, by - 2, 4, 4);
+  }
+
+  function gameLoop() {
+    updatePhysics();
+    renderPitch();
+    if (matchRunning) {
+      requestAnimationFrame(gameLoop);
+    }
+  }
+
+  // Inisialisasi awal yang aman
+  renderTeamGrid();
+  renderFormationGrid();
+  renderFormationBoard();
+  updateTeamSelectionSummary();
+</script>
+</body>
+</html>
